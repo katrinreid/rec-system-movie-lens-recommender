@@ -31,29 +31,29 @@ class RecommenderCollaborativeFilteringItemBased:
         Returns:
             list[int]: Список идентификаторов рекомендованных фильмов
         """
-        rated_by_user: dict[int, float] = self.storage.load().get(user_id, {})
+        rated_movies_by_user: dict[int, float] = self.storage.load().get(user_id, {})
 
         # Холодный старт
-        if not rated_by_user:
+        if not rated_movies_by_user:
             return self.storage.popular(top_n)
 
-        similarity: dict[int, dict[int, float]] = self.similarity.get_matrix()
+        similarity_matrix: dict[int, dict[int, float]] = self.similarity.get_matrix()
 
         aggregated: dict[int, float] = defaultdict(float)
         similarity_sum: dict[int, float] = defaultdict(float)
 
-        for known_movie, user_score in rated_by_user.items():
-            related: dict[int, float] | None = similarity.get(known_movie)
-            if not related:
+        for known_movie_id, user_rating in rated_movies_by_user.items():
+            movies_similarities: dict[int, float] | None = similarity_matrix.get(known_movie_id)
+            if not movies_similarities:
                 continue
 
-            for candidate, sim in related.items():
+            for candidate_movie, similarity in movies_similarities.items():
                 # Не рекомендуем уже просмотренные
-                if candidate in rated_by_user:
+                if candidate_movie in rated_movies_by_user:
                     continue
 
-                aggregated[candidate] += user_score * sim
-                similarity_sum[candidate] += abs(sim)
+                aggregated[candidate_movie] += user_rating * similarity
+                similarity_sum[candidate_movie] += abs(similarity)
 
         # Вычисляем итоговые предсказания
         scored: list[tuple[int, float]] = []

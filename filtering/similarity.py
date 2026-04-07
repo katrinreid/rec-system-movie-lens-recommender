@@ -38,20 +38,20 @@ class SimpleSimilarityProvider:
             vector_b: Вектор фильма B.
 
         Returns:
-            float: Значение косинусного сходства (0-1).
+            float: Значение косинусного сходства.
         """
         shared_users = set(vector_a.keys()) & set(vector_b.keys())
         if not shared_users:
             return 0.0
 
-        dot_product = sum(vector_a[u] * vector_b[u] for u in shared_users)
-        norm_a = math.sqrt(sum(r * r for r in vector_a.values()))
-        norm_b = math.sqrt(sum(r * r for r in vector_b.values()))
+        dot_product = sum(vector_a[u] * vector_b[u] for u in shared_users)  # A * B
+        norm_a = math.sqrt(sum(r ** 2 for r in vector_a.values())) # ||A||
+        norm_b = math.sqrt(sum(r ** 2 for r in vector_b.values())) # ||B||
 
         if norm_a == 0 or norm_b == 0:
             return 0.0
 
-        return dot_product / (norm_a * norm_b)
+        return dot_product / (norm_a * norm_b) # (A * B) / (||A|| * ||B||)
 
     def build_full_matrix(self) -> None:
         """
@@ -59,13 +59,11 @@ class SimpleSimilarityProvider:
 
         Перебирает все пары фильмов и вычисляет косинусное сходство.
         """
-        all_movies: list[int] = sorted(
-            {
-                movie_id
-                for user_movies in self.ratings.values()
-                for movie_id in user_movies
-            }
-        )
+        all_movies = []
+        for user_movies in self.ratings.values():
+            for movie_id in user_movies:
+                all_movies.append(movie_id)
+        all_movies = sorted(all_movies)
 
         for i, movie_a in enumerate(all_movies):
             vector_a: dict[int, float] = self._movie_vector(movie_a)

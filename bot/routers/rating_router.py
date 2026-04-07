@@ -74,7 +74,7 @@ async def set_rating(message: Message, state: FSMContext):
     data = await state.get_data()
 
     movie_id: int = data["wait_movie_id"]
-    service: RecommenderService = dp["service"]
+    service = dp["service"]
 
     await service.add_rating(user_id, movie_id, rating)
 

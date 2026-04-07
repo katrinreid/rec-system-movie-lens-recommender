@@ -17,8 +17,8 @@ async def main():
 
     cache = AsyncSimilarityCache(Path("similarity_cache.pkl"))
 
-    service = RecommenderService(cache)
-    #service = RecommenderServiceSVD()
+    #service = RecommenderService(cache)
+    service = RecommenderServiceSVD()
     await service.init_from_dataset(importer.ratings)
 
     dp["service"] = service
